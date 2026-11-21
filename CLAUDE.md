@@ -91,7 +91,11 @@ It's a PWA hosted on GitHub Pages and played on an Android phone (Pixel 10). The
   - Don't loosen these settings to make the game harder: the fairness ones listed above, the hitbox scales, `laneLeash`/`laneSlopeFactor`/`flightLaneLeashY`, and `caveSlopeFactor`/`caveCurveFactor`.
 - **No free rides in Classic.** The `free-ride` test checks that a pilot who never steers can't coast for long. If the owner asks for easier or harder Classic levels, change the target range in that test to match, and say so in the PR.
 - Original content only. Don't use names, art, sounds or text from Cubefield, Cube Runner, any existing helicopter game, real helicopter models, or other existing games.
-- The service worker stays **network-first with cache fallback**. Don't switch to cache-first, or the owner gets stuck on old versions.
+- **Offline:**
+  - The service worker stays **network-first with cache fallback, and a time limit**. The network gets `NETWORK_TIMEOUT_MS` (3 s) before the saved copy is used, then slow mode serves saved copies for 30 s while refreshing in the background.
+  - Don't switch to cache-first, or the owner gets stuck on old versions.
+  - Don't remove the time limit, or the game hangs on weak connections (that happened in v1.6.0).
+  - Every file the game loads must be in `PRECACHE`.
 - Menus are portrait. Only Helicopter and 3D Heli runs ask for landscape, and both must still be playable upright.
 
 ## Quick reference
