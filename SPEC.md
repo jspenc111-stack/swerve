@@ -442,9 +442,14 @@ Adding a level means adding one entry to this list. No other code changes are ne
 - **Network-first for all of the app's own files, falling back to cache when offline.** The owner always gets the newest version when online, and the game still works offline.
   - If the site answers with an error (for example a 404 while GitHub Pages is down), the saved copy is used too, so the installed game keeps working.
   - This avoids the "stuck on an old version until I clear the cache" problem seen in the owner's other apps.
+- **Time limit on the network (v1.6.1).** On a weak or half-working connection (patchy mobile data, roaming, hotel Wi-Fi that wants a sign-in) a request can hang instead of failing, which left v1.6.0 stuck on the loading logo.
+  - If a saved copy exists, the network gets `NETWORK_TIMEOUT_MS` (3000 ms) to answer; if it's slower, the saved copy is used.
+  - **Slow mode:** after a timeout, for `SLOW_MODE_MS` (30 s) files come straight from the saved copy, so the rest of the game loads at once instead of waiting 3 s per file. The network keeps refreshing the saved copy in the background.
+  - It's still network-first: an answer within 3 s is used and saved, so updates arrive right away. With no saved copy, it waits for the network as before.
+- **Keep the saved copy (v1.6.1).** After the service worker registers, `main.js` calls `navigator.storage.persist()`, asking the phone not to clear the saved copy when storage runs low. No new data is stored.
 - The cache name includes `APP_VERSION`. On activate, delete old caches and call `clients.claim()`.
 - When a new service worker takes over, reload the page once, but only if the player is **not** mid-run.
-- Precache all app files on install so the first offline launch works.
+- Precache all app files on install so the first offline launch works. `cache.addAll` saves all the files or none; if it fails (a brief signal drop), the whole precache is retried once after 2 s (v1.6.1).
 
 ### Phone polish
 - Prevent pull-to-refresh, page bounce, text selection, the long-press menu and double-tap zoom on the game area (`overscroll-behavior: none`, `touch-action: none`, `user-select: none`).
@@ -512,6 +517,7 @@ These test the pure-logic modules.
   - old v1.4 saves load unchanged and gain the 3D Heli fields (the new settings `collectiveSide` and `seenChopperTips` are only written once set; read them with `collectiveSideOf()` and `seenChopperTipsOf()`). The 3D Flight `flightFeel` setting (v1.5.4) works the same way: written only once set, read with `flightFeelOf()` (default `'fine'`).
 - **Config check**: every level has all required fields (Classic, with `swing` optional and, when present, above 0 and at most `laneLeash − 1`; 3D Flight and Helicopter, with every opening and window at least `heliMinGap`), all colors are valid, and every 3D Heli value is present and sensible (e.g. `0 < chopperHover < 1`).
 - **App files**: every app file is in the service worker's precache list, and all paths are relative.
+- **Offline** (`tests/offline.test.js`): `sw.js` runs in Node with fake `self`, `caches` and `fetch` and shortened time limits. It checks a quick answer is used and saved; a hanging request falls back to the saved copy after the limit; slow mode answers at once and still refreshes in the background; network errors and 404s use the saved copy; with nothing saved the network result passes through; `sw.js` is never saved; and the install retry.
 
 ### Debug mode (hidden)
 Opening the app with `?debug=1` at the end of the URL shows an overlay with:

@@ -1151,6 +1151,9 @@ function registerServiceWorker() {
   });
   navigator.serviceWorker.register(`./sw.js?v=${encodeURIComponent(APP_VERSION)}`)
     .then((reg) => {
+      // Ask the phone to keep the saved offline copy even when storage runs low.
+      // No new data is stored; this only changes how the existing copy is treated.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       // Check for a newer version whenever the app comes back to the front.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') reg.update().catch(() => {});
