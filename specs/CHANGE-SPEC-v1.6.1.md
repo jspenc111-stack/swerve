@@ -6,7 +6,7 @@
 > - Set `APP_VERSION` to **`1.6.1`**.
 > - Replace `CLAUDE.md` with the updated `CLAUDE.md` that comes with this spec, and copy this file into the repo as `specs/CHANGE-SPEC-v1.6.1.md`.
 > - Don't stop to ask questions. Write the PR description in plain language. The owner approves the PR in the GitHub app; don't merge it yourself.
-> - **This is urgent:** the owner is travelling and can't play.
+> - **This is urgent:** the game can't start on a weak connection.
 
 ---
 
